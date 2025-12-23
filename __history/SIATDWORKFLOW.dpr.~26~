@@ -1,0 +1,80 @@
+program SIATDWORKFLOW;
+
+{$ifdef DEBUG}
+{$APPTYPE GUI}
+{$endif}
+
+uses
+  Vcl.SvcMgr,
+  {$IFDEF DEBUG}
+  Vcl.Forms,
+  {$ENDIF }
+  uServico in 'uServico.pas' {Service1: TService},
+  uTelaDebug in 'uTelaDebug.pas' {fTelaDebug},
+  uCore in 'Lib\uCore.pas',
+  uConfiguracao in 'Lib\uConfiguracao.pas',
+  uUtilsTernary in 'Lib\uUtilsTernary.pas',
+  Workflow.Rule in 'Rule\Workflow.Rule.pas',
+  Model.Connection in 'Connection\Model.Connection.pas',
+  uCriptografia in 'Lib\uCriptografia.pas',
+  clsEnumeradores in 'Lib\clsEnumeradores.pas',
+  clsFuncoes in 'Lib\clsFuncoes.pas',
+  DataSetConverter4D.Impl in 'Componentes\DataSetConverter4D.Impl.pas',
+  DataSetConverter4D in 'Componentes\DataSetConverter4D.pas',
+  DataSetConverter4D.Util in 'Componentes\DataSetConverter4D.Util.pas',
+  Model.DaoGeneric in 'Componentes\Model.DaoGeneric.pas',
+  SimpleAttributes in 'Componentes\SimpleAttributes.pas',
+  SimpleDAO in 'Componentes\SimpleDAO.pas',
+  SimpleDAOSQLAttribute in 'Componentes\SimpleDAOSQLAttribute.pas',
+  SimpleInterface in 'Componentes\SimpleInterface.pas',
+  SimpleQueryFiredac in 'Componentes\SimpleQueryFiredac.pas',
+  SimpleRTTI in 'Componentes\SimpleRTTI.pas',
+  SimpleRTTIHelper in 'Componentes\SimpleRTTIHelper.pas',
+  SimpleSQL in 'Componentes\SimpleSQL.pas',
+  Entity.Workflow.Tarefas in 'Tabelas\Entity.Workflow.Tarefas.pas',
+  dmSistema in 'DataModule\dmSistema.pas' {dmSistemas: TDataModule},
+  Util.Workflow in 'Util\Util.Workflow.pas',
+  Dao.Workflow in 'Dao\Dao.Workflow.pas',
+  SIATD.Controller in 'Tabelas\SIATD.Controller.pas',
+  Entity.Email.FilaEnvio in 'Tabelas\Entity.Email.FilaEnvio.pas',
+  Dao.Email.FilaEnvio in 'Dao\Dao.Email.FilaEnvio.pas',
+  Lib.Email in 'Lib\Lib.Email.pas',
+  Entity.IntegracaoTOTVS_ZM8 in 'Tabelas\Entity.IntegracaoTOTVS_ZM8.pas',
+  Dao.TOTVS.Xml in 'Dao\Dao.TOTVS.Xml.pas',
+  Rest.XML in 'NetWork\Rest.XML.pas',
+  Lib.XmlToJson in 'Lib\Lib.XmlToJson.pas';
+
+{$R *.RES}
+
+begin
+    // Windows 2003 Server requires StartServiceCtrlDispatcher to be
+    // called before CoRegisterClassObject, which can be called indirectly
+    // by Application.Initialize. TServiceApplication.DelayInitialize allows
+    // Application.Initialize to be called from TService.Main (after
+    // StartServiceCtrlDispatcher has been called).
+    //
+    // Delayed initialization of the Application object may affect
+    // events which then occur prior to initialization, such as
+    // TService.OnCreate. It is only recommended if the ServiceApplication
+    // registers a class object with OLE and is intended for use with
+    // Windows 2003 Server.
+    //
+    // Application.DelayInitialize := True;
+    //
+    // Se estiver debugando dentro da IDE, DebugHook <> 0
+{$IFDEF DEBUG}
+    ReportMemoryLeaksOnShutdown := True;
+    Application.Initialize;
+    Application.CreateForm(TdmSistemas, dmSistemas);
+  Service1 := TService1.Create(nil);
+    Application.CreateForm(TfTelaDebug, fTelaDebug);
+    Application.Run;
+{$ELSE}
+    if not Application.DelayInitialize or Application.Installing then
+        Application.Initialize;
+    Application.CreateForm(TdmSistemas, dmSistemas);
+    Application.CreateForm(TService1, Service1);
+    Application.Run;
+{$ENDIF}
+
+end.

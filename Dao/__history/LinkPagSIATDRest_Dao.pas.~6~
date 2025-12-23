@@ -1,0 +1,631 @@
+unit LinkPagSIATDRest_Dao;
+
+interface
+
+uses
+    System.Generics.Collections,
+    REST.Types,
+    System.JSON,
+    REST.JSON,
+    System.SysUtils,
+    LinkPag.Entity.DadosZMF,
+    Utils.RespostaPadrao;
+
+type
+    iLinkPagSIATDRest_Dao = interface
+        ['{712DD4B9-E91E-4FF1-8BF8-0D6213381538}']
+//        function criar(pFilialOrcamento, pNumeroOrcamento, pUsuarioLogado: String): Boolean;
+        function consultar(pFilialOrcamento, pNumeroOrcamento, pUsuarioLogado: String; var pRespPadrao: ISIATDRespostaPadrao): Boolean;
+//        function Cancelar(pFilialOrcamento, pNumeroOrcamento, pUsuarioLogado: String): Boolean;
+    end;
+
+    TLinkPagSIATDRest_Dao = class(TInterfacedObject, iLinkPagSIATDRest_Dao)
+        private
+        public
+            constructor Create;
+            destructor Destroy; override;
+
+            class function New: iLinkPagSIATDRest_Dao;
+
+//            function criar(pFilialOrcamento, pNumeroOrcamento, pUsuarioLogado: String): Boolean;
+            function consultar(pFilialOrcamento, pNumeroOrcamento, pUsuarioLogado: String; var pRespPadrao: ISIATDRespostaPadrao): Boolean;
+//            function Cancelar(pFilialOrcamento, pNumeroOrcamento, pUsuarioLogado: String): Boolean;
+    end;
+
+implementation
+
+uses
+    clsFuncoes,
+    Util_Json,
+    LinkPag_Controle_Dados_Criar_Entity,
+    Datasnap.DBClient,
+    System.StrUtils,
+    ApiGeneric, dmSistema;
+
+{ TLinkPagSIATDRest_Dao }
+
+//function TLinkPagSIATDRest_Dao.Cancelar(pFilialOrcamento, pNumeroOrcamento, pUsuarioLogado: String): Boolean;
+//var
+//    cResposta: String;
+//    FJsonArray: TJSONArray;
+//    cCabMen: string;
+//    iRespPadrao: ISIATDRespostaPadrao;
+//    oResposta: TArray<TLinkPag_DadosZMF>;
+//    iApi: iApiNodeGeneric;
+//    cApi_URL: String;
+//begin
+//    Result := False;
+//    FJsonArray := nil;
+//    cCabMen := 'Erro ao cancelar Link de pagamento: Filial: ' + pFilialOrcamento + ' - Orçamento: ' + pNumeroOrcamento + ': ' + TFuncoes.Enter(1);
+//    iRespPadrao := TSIATDRespostaPadrao.New;
+//    oResposta := nil;
+//    try
+//        try
+//            iApi := TApiNodeGeneric.New;
+//
+//            cApi_URL := TFuncoes.ParametroValor(pFilialOrcamento, 'APISIATDLINKPAG', '');
+//
+//            if cApi_URL.Trim.IsEmpty then
+//            begin
+//                iRespPadrao.AddMenErro(cCabMen + ' URl não encontrada.');
+//                Exit;
+//            end;
+//
+//            cApi_URL := cApi_URL + '/Cancelar';
+//
+//            iApi.PullRequest.Seturl(cApi_URL);
+//
+//            iApi.PullRequest.Setparams('filialOrcamento', pFilialOrcamento, pkGETorPOST);
+//            iApi.PullRequest.Setparams('orcamentoNumero', pNumeroOrcamento, pkGETorPOST);
+//
+//            if not iApi.ConsumirApi(rmGET, cResposta, pFilialOrcamento, dmSistemas.NomeSistema, pUsuarioLogado, False) then
+//            begin
+//                if iApi.GetMenErro <> '' then
+//                begin
+//                    iRespPadrao.AddMenErro(cCabMen + iApi.GetMenErro);
+//                    iRespPadrao.AddMenErro(cResposta);
+//                end
+//                else
+//                begin
+//                    iRespPadrao.AddMenErro(cCabMen + 'Erro ao autenticar o usuário');
+//                    iRespPadrao.AddMenErro('Responsta API: ' + cResposta);
+//                end;
+//
+//                if iApi.GetStatusCode <> 0 then
+//                    iRespPadrao.AddMenErro('Status Code: ' + iApi.GetStatusCode.ToString);
+//
+//                if iApi.GetStatusText <> '' then
+//                    iRespPadrao.AddMenErro('Status Text: ' + iApi.GetStatusText);
+//                Exit;
+//            end;
+//
+//            if iApi.GetStatusCode >= 400 then
+//            begin
+//                iRespPadrao.AddMenErro(cCabMen);
+//
+//                if iApi.GetMensagemResposta.Trim.IsEmpty = False then
+//                    iRespPadrao.AddMenErro(iApi.GetMensagemResposta);
+//
+//                if iApi.GetMenErro.Trim.IsEmpty = False then
+//                    iRespPadrao.AddMenErro(iApi.GetMenErro);
+//
+//                iRespPadrao.AddMenErro(iApi.GetStatusCodeString);
+//                iRespPadrao.AddMenErro(cResposta);
+//                Exit;
+//            end;
+//
+//            cResposta := cResposta.Replace(#$D, EmptyStr).Replace(#$A, EmptyStr).Replace(#9, EmptyStr);
+//
+//            if iApi.GetStatusText.Trim.IsEmpty = False then
+//                iRespPadrao.AddMenErro(iApi.GetStatusText);
+//
+//            if iApi.GetMensagemResposta.Trim.IsEmpty = False then
+//                iRespPadrao.AddMenErro(iApi.GetMensagemResposta);
+//
+//            if iApi.GetMenErro.Trim.IsEmpty = False then
+//                iRespPadrao.AddMenErro(iApi.GetMenErro);
+//
+//            if cResposta = EmptyStr then
+//            begin
+//                Result := False;
+//                iRespPadrao.AddMenErro(cCabMen);
+//                iRespPadrao.AddMenErro('Status: ERRO_VALIDACAO');
+//                iRespPadrao.AddMenErro('Mensagem: ' + 'Não foi possível obter RESPOSTA');
+//                iRespPadrao.AddMenErro(cResposta);
+//                Exit;
+//            end;
+//
+//            FJsonArray := TJSONObject.ParseJSONValue(cResposta) as TJSONArray;
+//            oResposta := TJsonHelper.JsonArrayStringToArray<TLinkPag_DadosZMF>(cResposta);
+//
+//            Result := True;
+//        except
+//            on E: Exception do
+//            begin
+//                iRespPadrao.AddMenErro(cCabMen);
+//                iRespPadrao.AddMenErro(E.Message);
+//            end;
+//        end;
+//    finally
+//        try
+//            if FJsonArray <> nil then
+//                FreeAndNil(FJsonArray);
+//        except
+//        end;
+//
+//        try
+//            if oResposta <> nil then
+//            begin
+//                for var i := 0 to High(oResposta) do
+//                    FreeAndNil(oResposta[i]);
+//                oResposta := nil;
+//            end;
+//        except
+//            on E: Exception do
+//        end;
+//
+//        if iRespPadrao.TemMensagem then
+//            iRespPadrao.MensagemErroMostrar;
+//    end;
+//end;
+
+function TLinkPagSIATDRest_Dao.consultar(pFilialOrcamento, pNumeroOrcamento, pUsuarioLogado: String; var pRespPadrao: ISIATDRespostaPadrao): Boolean;
+var
+    cResposta: String;
+    FJsonArray: TJSONArray;
+    cCabMen: string;
+    oResposta: TArray<TLinkPag_DadosZMF>;
+    iApi: iApiNodeGeneric;
+    cApi_URL: string;
+begin
+    Result := False;
+    FJsonArray := nil;
+    cCabMen := 'Erro ao consultar Link de pagamento: Filial: ' + pFilialOrcamento + ' - Orçamento: ' + pNumeroOrcamento + ': ';
+
+    if pRespPadrao = nil then
+        pRespPadrao := TSIATDRespostaPadrao.New;
+
+    oResposta := nil;
+    try
+        try
+            iApi := TApiNodeGeneric.New;
+
+            cApi_URL := TFuncoes.ParametroValor(pFilialOrcamento, 'APISIATDLINKPAG', '');
+
+            if cApi_URL.Trim.IsEmpty then
+            begin
+                pRespPadrao.AddMenErro(cCabMen + ' URl não encontrada.');
+                Exit;
+            end;
+
+            cApi_URL := cApi_URL + '/Consultar';
+
+            iApi.PullRequest.Seturl(cApi_URL);
+
+            iApi.PullRequest.Setparams('filialOrcamento', pFilialOrcamento, pkGETorPOST);
+            iApi.PullRequest.Setparams('orcamentoNumero', pNumeroOrcamento, pkGETorPOST);
+
+            if not iApi.ConsumirApi(rmGET, cResposta, pFilialOrcamento, dmSistemas.NomeSistema, pUsuarioLogado, False) then
+            begin
+                if iApi.GetMenErro <> '' then
+                begin
+                    pRespPadrao.AddMenErro(cCabMen + iApi.GetMenErro);
+                    pRespPadrao.AddMenErro(cResposta);
+                end
+                else
+                begin
+                    pRespPadrao.AddMenErro(cCabMen + 'Erro ao autenticar o usuário');
+                    pRespPadrao.AddMenErro('Responsta API: ' + cResposta);
+                end;
+
+                if iApi.GetStatusCode <> 0 then
+                    pRespPadrao.AddMenErro('Status Code: ' + iApi.GetStatusCode.ToString);
+
+                if iApi.GetStatusText <> '' then
+                    pRespPadrao.AddMenErro('Status Text: ' + iApi.GetStatusText);
+                Exit;
+            end;
+
+            if iApi.GetStatusCode >= 400 then
+            begin
+                pRespPadrao.AddMenErro(cCabMen);
+
+                if iApi.GetMensagemResposta.Trim.IsEmpty = False then
+                    pRespPadrao.AddMenErro(iApi.GetMensagemResposta);
+
+                if iApi.GetMenErro.Trim.IsEmpty = False then
+                    pRespPadrao.AddMenErro(iApi.GetMenErro);
+
+                pRespPadrao.AddMenErro(iApi.GetStatusCodeString);
+                pRespPadrao.AddMenErro(cResposta);
+                Exit;
+            end;
+
+            cResposta := cResposta.Replace(#$D, EmptyStr).Replace(#$A, EmptyStr).Replace(#9, EmptyStr);
+
+            if iApi.GetStatusText.Trim.IsEmpty = False then
+                pRespPadrao.AddMenErro(iApi.GetStatusText);
+
+            if iApi.GetMensagemResposta.Trim.IsEmpty = False then
+                pRespPadrao.AddMenErro(iApi.GetMensagemResposta);
+
+            if iApi.GetMenErro.Trim.IsEmpty = False then
+                pRespPadrao.AddMenErro(iApi.GetMenErro);
+
+            if cResposta = EmptyStr then
+            begin
+                Result := False;
+                pRespPadrao.AddMenErro(cCabMen);
+                pRespPadrao.AddMenErro('Status: ERRO_VALIDACAO');
+                pRespPadrao.AddMenErro('Mensagem: ' + 'Não foi possível obter RESPOSTA');
+                pRespPadrao.AddMenErro(cResposta);
+                Exit;
+            end;
+
+            FJsonArray := TJSONObject.ParseJSONValue(cResposta) as TJSONArray;
+            oResposta := TJsonHelper.JsonArrayStringToArray<TLinkPag_DadosZMF>(cResposta);
+
+            Result := True;
+        except
+            on E: Exception do
+            begin
+                pRespPadrao.AddMenErro(cCabMen);
+                pRespPadrao.AddMenErro(E.Message);
+            end;
+        end;
+    finally
+        try
+            if FJsonArray <> nil then
+                FreeAndNil(FJsonArray);
+        except
+        end;
+
+        try
+            if oResposta <> nil then
+            begin
+                for var i := 0 to High(oResposta) do
+                    FreeAndNil(oResposta[i]);
+
+                oResposta := nil;
+            end;
+        except
+            on E: Exception do
+        end;
+
+//        if iRespPadrao.TemMensagem then
+//            iRespPadrao.MensagemErroMostrar;
+    end;
+end;
+
+constructor TLinkPagSIATDRest_Dao.Create;
+begin
+end;
+
+function TLinkPagSIATDRest_Dao.criar(pFilialOrcamento, pNumeroOrcamento, pUsuarioLogado: String): Boolean;
+var
+    cResposta: String;
+    FJsonArray: TJSONArray;
+    cCabMen: string;
+    cBodyCriar: String;
+    oBodyCriar: TLinkPag_Controle_Dados_Criar;
+    cQuery: string;
+    cds: TClientDataSet;
+    // iValorLinkPag: Integer;
+    nValorLinkPag: Currency;
+    cClienteCodigo: string;
+    cClienteLoja: string;
+    // iParcelas: Integer;
+    cForma: string;
+    cCartID: string;
+    // lLinkPag_Credito: Boolean;
+    // lLinkPag_PIX: Boolean;
+    cClienteNome: string;
+    cClienteCGC: string;
+    cClienteDDI: String;
+    cClienteDDD: string;
+    cClienteTEL: string;
+    cClienteCel: string;
+    cClienteEmail: string;
+    cCelularFull: string;
+    cMensagemPergunta: string;
+    iRespPadrao: ISIATDRespostaPadrao;
+    oJson: TJson;
+    oResposta: TArray<TLinkPag_DadosZMF>;
+    iApi: iApiNodeGeneric;
+    cApi_URL: string;
+begin
+    Result := False;
+    FJsonArray := nil;
+    oBodyCriar := nil;
+    cds := nil;
+    iRespPadrao := TSIATDRespostaPadrao.New;
+    oJson := nil;
+    oResposta := nil;
+    cCabMen := 'Erro ao cirar Link de pagamento: Filial: ' + pFilialOrcamento + ' - Orçamento: ' + pNumeroOrcamento + ': ';
+    try
+        try
+            if pFilialOrcamento.Trim.IsEmpty then
+            begin
+                iRespPadrao.AddMenErro(cCabMen);
+                iRespPadrao.AddMenErro('Filial do orçamento branco!');
+                Exit;
+            end;
+
+            if pNumeroOrcamento.Trim.IsEmpty then
+            begin
+                iRespPadrao.AddMenErro(cCabMen);
+                iRespPadrao.AddMenErro('Número do orçamento branco!');
+                Exit;
+            end;
+
+            // Pega os dados do orçameto para gerar o link
+            cQuery := 'SELECT SZ3.Z3_CLIENTE';
+            cQuery := cQuery + ', SZ3.Z3_LOJA';
+            cQuery := cQuery + ', (isnull(sum(SZ9.Z9_VALOR), 0) * 100) AS Z9_VALOR';
+            cQuery := cQuery + ', (isnull(sum(SZ9.Z9_VALOR), 0)) AS nZ9_VALOR';
+            cQuery := cQuery + ', SZ9.Z9_FORMA';
+            cQuery := cQuery + ', SZ9.Z9_CARTID';
+            cQuery := cQuery + ', COUNT(SZ9.Z9_FORMA) AS PARCELAS';
+            cQuery := cQuery + ' FROM ' + TFuncoes.PegaTabela('SZ3') + ' AS SZ3 WITH(NOLOCK)';
+            cQuery := cQuery + ' INNER JOIN ' + TFuncoes.PegaTabela('SZ9') + ' SZ9 WITH(NOLOCK)';
+            cQuery := cQuery + ' ON SZ9.Z9_FILIAL = SZ3.Z3_FILIAL';
+            cQuery := cQuery + ' AND SZ9.Z9_NUM = SZ3.Z3_NUM';
+            cQuery := cQuery + ' AND SZ9.Z9_FORMA IN (' + TFuncoes.PegaFormasPagamentoComRestricao(True) + ')';
+            cQuery := cQuery + ' AND SZ9.D_E_L_E_T_ = SZ3.D_E_L_E_T_';
+            cQuery := cQuery + ' WHERE SZ3.Z3_FILIAL = ' + QuotedStr(pFilialOrcamento);
+            cQuery := cQuery + ' AND SZ3.Z3_NUM = ' + QuotedStr(pNumeroOrcamento);
+            cQuery := cQuery + ' AND SZ3.D_E_L_E_T_ = ' + QuotedStr('');
+            cQuery := cQuery + ' GROUP BY SZ3.Z3_CLIENTE , SZ3.Z3_LOJA, SZ9.Z9_FORMA, SZ9.Z9_CARTID';
+
+            cds := TDConexao.consultar(cQuery);
+
+            if cds = nil then
+            begin
+                iRespPadrao.AddMenErro(cCabMen);
+                iRespPadrao.AddMenErro('Orçamento sem permissão para gerar link de pagamento!');
+                Exit;
+            end;
+
+            // Valida se o orçamento existe se tem a condição para link
+            if (cds.RecordCount <= 0) or (cds.FieldByName('Z9_VALOR').AsCurrency <= 0) then
+            begin
+                iRespPadrao.AddMenErro(cCabMen);
+                iRespPadrao.AddMenErro('Orçamento sem permissão para gerar link de pagamento!');
+                Exit;
+            end;
+
+            // iValorLinkPag := cds.FieldByName('Z9_VALOR').AsInteger;
+            nValorLinkPag := cds.FieldByName('nZ9_VALOR').AsCurrency;
+            cClienteCodigo := cds.FieldByName('Z3_CLIENTE').AsString.Trim;
+            cClienteLoja := cds.FieldByName('Z3_LOJA').AsString.Trim;
+            // iParcelas := cds.FieldByName('PARCELAS').AsInteger;
+            cForma := cds.FieldByName('Z9_FORMA').AsString.Trim;
+            cCartID := cds.FieldByName('Z9_CARTID').AsString.Trim;
+
+            // lLinkPag_Credito := (cds.FieldByName('Z9_FORMA').AsString.Trim = 'LC');
+            // lLinkPag_PIX := (cds.FieldByName('Z9_FORMA').AsString.Trim = 'LX');
+
+            try
+                if cds <> nil then
+                    FreeAndNil(cds);
+            except
+                cds := nil;
+            end;
+
+            // Pega os dados do cadastro de cliente
+            cds := TDPesquisa.ClienteDadosSA1(cClienteCodigo, cClienteLoja, '', '', nil, '', True, False);
+
+            if cds = nil then
+            begin
+                iRespPadrao.AddMenErro(cCabMen);
+                iRespPadrao.AddMenErro('Cadastro do cliente não encontrado');
+                iRespPadrao.AddMenErro('Código: ' + cClienteCodigo + ' Loja: ' + cClienteLoja);
+                Exit;
+            end;
+
+            if (cds.RecordCount <= 0) or (cds.FieldByName('A1_COD').AsString.Trim.IsEmpty) then
+            begin
+                iRespPadrao.AddMenErro(cCabMen);
+                iRespPadrao.AddMenErro('Cadastro do cliente não encontrado' + TFuncoes.EnterSimples + 'Código: ' + cClienteCodigo + ' Loja: ' + cClienteLoja);
+                Exit;
+            end;
+
+            cClienteNome := cds.FieldByName('A1_NOME').AsString.Trim;
+            cClienteCGC := cds.FieldByName('A1_CGC').AsString.Trim;
+            cClienteDDI := RightStr(cds.FieldByName('A1_DDI').AsString.Trim, 2);
+            cClienteDDD := cds.FieldByName('A1_DDD').AsString.Trim;
+            cClienteTEL := cds.FieldByName('A1_TEL').AsString.Trim;
+            cClienteCel := cds.FieldByName('A1_CELULAR').AsString.Trim;
+            cClienteEmail := cds.FieldByName('A1_EMAIL').AsString.Trim;
+
+            if cClienteCel.Trim.IsEmpty then
+                cClienteCel := cClienteTEL;
+
+            // if cClienteDDI.Trim.IsEmpty then
+            cClienteDDI := '55'; // Problema com o cadastro de cliente esta gravando errado o código DDI
+
+            cCelularFull := cClienteDDI + cClienteDDD.Trim + cClienteCel.Trim;
+
+            if (cClienteCel.Trim.IsEmpty) or (cClienteCel.Trim.Length <> 9) or (cCelularFull.Trim.Length <> 13) then
+            begin
+                iRespPadrao.AddMenErro(cCabMen);
+                iRespPadrao.AddMenErro('Celular inválido (' + cCelularFull + '), corrija o cadastro do cliente');
+                iRespPadrao.AddMenErro('Número do celular de ser composto por: DDi (55 Brasil) + DDD (Cód.Area 65 MT) + Número do Celular (9 dígitos)');
+                iRespPadrao.AddMenErro('Exemplo 5565999994444');
+                Exit;
+            end;
+
+            cMensagemPergunta := 'Confirma gerar o link de pagamento?';
+
+            cMensagemPergunta := cMensagemPergunta + TFuncoes.Enter + 'Filial:    ' + pFilialOrcamento;
+            cMensagemPergunta := cMensagemPergunta + TFuncoes.Enter(1) + 'Orçamento: ' + pNumeroOrcamento;
+            cMensagemPergunta := cMensagemPergunta + TFuncoes.Enter(1) + 'Cliente:   ' + cClienteNome;
+            cMensagemPergunta := cMensagemPergunta + TFuncoes.Enter(1) + 'CPF/CGC:   ' + cClienteCGC;
+            cMensagemPergunta := cMensagemPergunta + TFuncoes.Enter(1) + 'DDi:       ' + cClienteDDI;
+            cMensagemPergunta := cMensagemPergunta + TFuncoes.Enter(1) + 'DDd:       ' + cClienteDDD;
+            cMensagemPergunta := cMensagemPergunta + TFuncoes.Enter(1) + 'Celuar:    ' + cClienteCel;
+            cMensagemPergunta := cMensagemPergunta + TFuncoes.Enter(1) + 'Valor:     ' + TFuncoes.FormataNumeros(nValorLinkPag, 2);
+
+            if TFuncoes.MensagemPergunta(cMensagemPergunta) = False then
+            begin
+                TFuncoes.MensagemErro('Usuário não confirmou gerar o link');
+                Exit;
+            end;
+
+            oBodyCriar := TLinkPag_Controle_Dados_Criar.Create(iRespPadrao);
+
+            oBodyCriar.filialOrcamentoSIATD := pFilialOrcamento;
+            oBodyCriar.numeroOrcamentoSIATD := pNumeroOrcamento;
+            oBodyCriar.usuarioGerouLink := pUsuarioLogado;
+            oBodyCriar.clienteCodigo := cClienteCodigo;
+            oBodyCriar.clienteLoja := cClienteLoja;
+            oBodyCriar.clienteNome := cClienteNome;
+            oBodyCriar.clienteCPF_CGC := cClienteCGC;
+            oBodyCriar.ddi := cClienteDDI;
+            oBodyCriar.ddd := cClienteDDD;
+            oBodyCriar.telefone := cClienteTEL;
+            oBodyCriar.celular := cClienteCel;
+            oBodyCriar.email := cClienteEmail;
+
+            oJson := TJson.Create;
+            cBodyCriar := oJson.ObjectToJsonString(oBodyCriar);
+
+            iApi := TApiNodeGeneric.New;
+
+            cApi_URL := TFuncoes.ObterParametro(pFilialOrcamento, 'APISIATDLINKPAG', '');
+
+            if cApi_URL.Trim.IsEmpty then
+            begin
+                iRespPadrao.AddMenErro(cCabMen);
+                iRespPadrao.AddMenErro(' URl não encontrada.');
+                Exit;
+            end;
+
+            cApi_URL := cApi_URL + '/Criar';
+
+            iApi.PullRequest.Seturl(cApi_URL);
+            iApi.PullRequest.Setbody('', cBodyCriar);
+
+            if not iApi.ConsumirApi(rmPOST, cResposta, TFuncoes.FilialCodigo, TFuncoes.NomeAplicacao, pUsuarioLogado, False) then
+            begin
+                if iApi.GetMenErro <> '' then
+                begin
+                    iRespPadrao.AddMenErro(cCabMen);
+                    iRespPadrao.AddMenErro(iApi.GetMenErro);
+                    iRespPadrao.AddMenErro(cResposta);
+                end
+                else
+                begin
+                    iRespPadrao.AddMenErro(cCabMen);
+                    iRespPadrao.AddMenErro('Erro ao autenticar o usuário');
+                    iRespPadrao.AddMenErro('Responsta API: ' + cResposta);
+                end;
+
+                if iApi.GetStatusCode <> 0 then
+                    iRespPadrao.AddMenErro('Status Code: ' + iApi.GetStatusCode.ToString);
+
+                if iApi.GetStatusText <> '' then
+                    iRespPadrao.AddMenErro('Status Text: ' + iApi.GetStatusText);
+                Exit;
+            end;
+
+            if iApi.GetStatusCode >= 400 then
+            begin
+                iRespPadrao.AddMenErro(cCabMen);
+
+                if iApi.GetMensagemResposta.Trim.IsEmpty = False then
+                    iRespPadrao.AddMenErro(iApi.GetMensagemResposta);
+
+                if iApi.GetMenErro.Trim.IsEmpty = False then
+                    iRespPadrao.AddMenErro(iApi.GetMenErro);
+
+                iRespPadrao.AddMenErro(iApi.GetStatusCodeString);
+                iRespPadrao.AddMenErro(cResposta);
+                Exit;
+            end;
+
+            cResposta := cResposta.Replace(#$D, EmptyStr).Replace(#$A, EmptyStr).Replace(#9, EmptyStr);
+
+            if iApi.GetStatusText.Trim.IsEmpty = False then
+                iRespPadrao.AddMenErro(iApi.GetStatusText);
+
+            if iApi.GetMensagemResposta.Trim.IsEmpty = False then
+                iRespPadrao.AddMenErro(iApi.GetMensagemResposta);
+
+            if iApi.GetMenErro.Trim.IsEmpty = False then
+                iRespPadrao.AddMenErro(iApi.GetMenErro);
+
+            if cResposta = EmptyStr then
+            begin
+                Result := False;
+                iRespPadrao.AddMenErro(cCabMen);
+                iRespPadrao.AddMenErro('Status: ERRO_VALIDACAO');
+                iRespPadrao.AddMenErro('Mensagem: ' + 'Não foi possível obter RESPOSTA');
+                iRespPadrao.AddMenErro(cResposta);
+                Exit;
+            end;
+
+            FJsonArray := TJSONObject.ParseJSONValue(cResposta) as TJSONArray;
+            oResposta := TJsonHelper.JsonArrayStringToArray<TLinkPag_DadosZMF>(cResposta);
+
+            Result := True;
+        except
+            on E: Exception do
+            begin
+                iRespPadrao.AddMenErro(cCabMen);
+                iRespPadrao.AddMenErro(E.Message);
+            end;
+        end;
+    finally
+        try
+            if FJsonArray <> nil then
+                FreeAndNil(FJsonArray);
+        except
+        end;
+
+        try
+            if oBodyCriar <> nil then
+                FreeAndNil(oBodyCriar);
+        except
+        end;
+
+        try
+            if cds <> nil then
+                FreeAndNil(cds);
+        except
+        end;
+
+        try
+            if oJson <> nil then
+                FreeAndNil(oJson);
+        except
+        end;
+
+        try
+            if oResposta <> nil then
+            begin
+                for var i := 0 to High(oResposta) do
+                    FreeAndNil(oResposta[i]);
+                oResposta := nil;
+            end;
+        except
+            on E: Exception do
+        end;
+
+        if iRespPadrao.TemMensagem then
+            iRespPadrao.MensagemErroMostrar;
+    end;
+end;
+
+destructor TLinkPagSIATDRest_Dao.Destroy;
+begin
+
+    inherited;
+end;
+
+class function TLinkPagSIATDRest_Dao.New: iLinkPagSIATDRest_Dao;
+begin
+    Result := Self.Create;
+end;
+
+end.

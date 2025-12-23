@@ -1,0 +1,105 @@
+unit dmSistema;
+
+interface
+
+uses
+    System.SysUtils,
+    System.Classes,
+    System.IniFiles,
+    Vcl.Forms,
+    Util.Workflow;
+
+type
+    TdmSistemas = class(TDataModule)
+        procedure DataModuleCreate(Sender: TObject);
+        procedure DataModuleDestroy(Sender: TObject);
+        private
+            { Private declarations }
+            _cDiretorioLog: String;
+            _cFilialCodigo: String;
+            _cEmpresaCodigo: String;
+            _lGravaLogRequisicoes: Boolean;
+        public
+            { Public declarations }
+
+            // oLog: TBackgroundThread;
+            oWorkFlow: TWorkflowUtil_Variaveis;
+
+            function DiretorioLog: String;
+            function GravaLogRequisicoes: Boolean;
+
+            function FilialCodigo: string;
+
+            function EmpresaCodigo: String;
+
+            function UsuarioLogado: String;
+
+            function ModuloLogado: String;
+
+            function NomeSistema: String;
+
+    end;
+
+var
+    dmSistemas: TdmSistemas;
+
+implementation
+
+uses
+    clsFuncoes,
+    clsEnumeradores;
+
+{%CLASSGROUP 'Vcl.Controls.TControl'}
+{$R *.dfm}
+{ TDataModule1 }
+
+procedure TdmSistemas.DataModuleCreate(Sender: TObject);
+begin
+    oWorkFlow := TWorkflowUtil_Variaveis.Create;
+end;
+
+procedure TdmSistemas.DataModuleDestroy(Sender: TObject);
+begin
+    try
+        if oWorkFlow <> nil then
+            FreeAndNil(oWorkFlow);
+    except
+    end;
+end;
+
+function TdmSistemas.DiretorioLog: String;
+begin
+    Result := Self._cDiretorioLog;
+end;
+
+function TdmSistemas.EmpresaCodigo: String;
+begin
+    Result := Self._cEmpresaCodigo;
+end;
+
+function TdmSistemas.FilialCodigo: string;
+begin
+    Result := Self._cFilialCodigo;
+end;
+
+function TdmSistemas.GravaLogRequisicoes: Boolean;
+begin
+    Result := Self._lGravaLogRequisicoes;
+end;
+
+function TdmSistemas.ModuloLogado: String;
+begin
+    Result := 'WORKFLOW.SERVICO';
+end;
+
+function TdmSistemas.NomeSistema: String;
+begin
+    Result := Application.Title;
+end;
+
+function TdmSistemas.UsuarioLogado: String;
+begin
+    Result := 'WORKFLOW.SERVICO';
+end;
+
+end.

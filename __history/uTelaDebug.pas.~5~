@@ -1,0 +1,35 @@
+unit uTelaDebug;
+
+interface
+
+uses
+    Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+    Vcl.Controls, Vcl.Forms, Vcl.Dialogs, uServico;
+
+type
+    TfTelaDebug = class(TForm)
+        procedure FormDestroy(Sender: TObject);
+        private
+            { Private declarations }
+        public
+            { Public declarations }
+    end;
+
+var
+    fTelaDebug: TfTelaDebug;
+
+implementation
+
+{$R *.dfm}
+
+procedure TfTelaDebug.FormDestroy(Sender: TObject);
+begin
+    try
+        if Assigned(Service1) then
+            Service1.free;
+
+    except
+    end;
+end;
+
+end.

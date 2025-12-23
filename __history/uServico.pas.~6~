@@ -1,0 +1,134 @@
+unit uServico;
+
+interface
+
+uses
+    Winapi.Windows,
+    Winapi.Messages,
+    System.SysUtils,
+    System.Classes,
+    System.SyncObjs,
+    Vcl.Graphics,
+    Vcl.Controls,
+    Vcl.SvcMgr,
+    Vcl.Dialogs,
+    uCore;
+
+type
+    TWorkerThread = class(TThread)
+        private
+            FStopEvent: TEvent;
+        protected
+            procedure Execute; override;
+        public
+            constructor Create(AStopEvent: TEvent);
+    end;
+
+    TService1 = class(TService)
+    procedure ServiceStart(Sender: TService; var Started: Boolean);
+    procedure ServiceStop(Sender: TService; var Stopped: Boolean);
+        private
+            { Private declarations }
+        public
+            FStopEvent: TEvent;
+            FWorker: TWorkerThread;
+            function GetServiceController: TServiceController; override;
+            { Public declarations }
+    end;
+
+var
+    Service1: TService1;
+
+implementation
+
+{$R *.dfm}
+
+procedure ServiceController(CtrlCode: DWord); stdcall;
+begin
+    // Service1.Controller(CtrlCode);
+    if Assigned(Service1) then
+        Service1.Controller(CtrlCode);
+end;
+
+function TService1.GetServiceController: TServiceController;
+begin
+    Result := ServiceController;
+end;
+
+{ TWorkerThread }
+
+constructor TWorkerThread.Create(AStopEvent: TEvent);
+begin
+    inherited Create(False); // inicia imediatamente
+    FreeOnTerminate := False;
+    FStopEvent := AStopEvent; // não é proprietário, apenas referência
+end;
+
+procedure TWorkerThread.Execute;
+const
+    INTERVAL_MS = 5000; // tempo entre execuções
+var
+    WaitResult: TWaitResult;
+begin
+    while not Terminated do
+    begin
+        // Verifica se foi sinalizado para parar (espera não bloqueante longa)
+        if Assigned(FStopEvent) then
+        begin
+            WaitResult := FStopEvent.WaitFor(0);
+            if WaitResult = wrSignaled then
+                Exit; // saiu porque serviço pediu parada
+        end;
+
+        // Executa a lógica principal
+        try
+            StartMainProcess;
+        except
+            on E: Exception do
+                WriteLog('WorkerThread exception: ' + E.ClassName + ' - ' + E.Message);
+        end;
+
+        // Aguarda intervalo, mas sai imediatamente se evento for sinalizado
+        if Assigned(FStopEvent) then
+        begin
+            WaitResult := FStopEvent.WaitFor(INTERVAL_MS);
+            if WaitResult = wrSignaled then
+                Exit;
+        end
+        else
+            Sleep(INTERVAL_MS);
+    end;
+end;
+
+procedure TService1.ServiceStart(Sender: TService; var Started: Boolean);
+begin
+    WriteLog('Serviço: OnStart');
+    // Cria o evento manual-reset (True indica manual reset) — não nomeado
+    FStopEvent := TEvent.Create(nil, True, False, '');
+    // Cria a thread passando o evento (thread não é proprietária do evento)
+    FWorker := TWorkerThread.Create(FStopEvent);
+    Started := True;
+    WriteLog('Serviço: Thread inicializada.');
+end;
+
+procedure TService1.ServiceStop(Sender: TService; var Stopped: Boolean);
+begin
+    WriteLog('Serviço: OnStop');
+
+    if Assigned(FWorker) then
+    begin
+        // Sinaliza parada e aguarda término
+        if Assigned(FStopEvent) then
+            FStopEvent.SetEvent;
+
+        FWorker.Terminate;
+        FWorker.WaitFor;
+        FreeAndNil(FWorker);
+    end;
+
+    FreeAndNil(FStopEvent);
+    Stopped := True;
+    WriteLog('Serviço: Thread parada com segurança.');
+end;
+
+end.

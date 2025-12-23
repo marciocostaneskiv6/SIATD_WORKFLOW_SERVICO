@@ -1,0 +1,66 @@
+program SIATDWORKFLOW;
+
+{$ifdef DEBUG}
+{$APPTYPE GUI}
+{$endif}
+
+uses
+  Vcl.SvcMgr,
+  {$IFDEF DEBUG}
+  Vcl.Forms,
+  {$ENDIF }
+  uServico in 'uServico.pas' {Service1: TService},
+  uTelaDebug in 'uTelaDebug.pas' {fTelaDebug},
+  uCore in 'Lib\uCore.pas',
+  uConfiguracao in 'Lib\uConfiguracao.pas',
+  uUtilsTernary in 'Lib\uUtilsTernary.pas',
+  Workflow.Rule in 'Rule\Workflow.Rule.pas',
+  Model.Connection in 'Connection\Model.Connection.pas',
+  uCriptografia in 'Lib\uCriptografia.pas',
+  DataSetConverter4D.Impl in '..\..\..\ObraTudo\Worflow\Lib\Componentes\DataSetConverter4D.Impl.pas',
+  DataSetConverter4D in '..\..\..\ObraTudo\Worflow\Lib\Componentes\DataSetConverter4D.pas',
+  DataSetConverter4D.Util in '..\..\..\ObraTudo\Worflow\Lib\Componentes\DataSetConverter4D.Util.pas',
+  Model.DaoGeneric in '..\..\..\ObraTudo\Worflow\Lib\Componentes\Model.DaoGeneric.pas',
+  SimpleAttributes in '..\..\..\ObraTudo\Worflow\Lib\Componentes\SimpleAttributes.pas',
+  SimpleDAO in '..\..\..\ObraTudo\Worflow\Lib\Componentes\SimpleDAO.pas',
+  SimpleDAOSQLAttribute in '..\..\..\ObraTudo\Worflow\Lib\Componentes\SimpleDAOSQLAttribute.pas',
+  SimpleInterface in '..\..\..\ObraTudo\Worflow\Lib\Componentes\SimpleInterface.pas',
+  SimpleQueryFiredac in '..\..\..\ObraTudo\Worflow\Lib\Componentes\SimpleQueryFiredac.pas',
+  SimpleRTTI in '..\..\..\ObraTudo\Worflow\Lib\Componentes\SimpleRTTI.pas',
+  SimpleRTTIHelper in '..\..\..\ObraTudo\Worflow\Lib\Componentes\SimpleRTTIHelper.pas',
+  SimpleSQL in '..\..\..\ObraTudo\Worflow\Lib\Componentes\SimpleSQL.pas',
+  clsFuncoes in '..\..\..\ObraTudo\Worflow\Lib\clsFuncoes.pas',
+  clsEnumeradores in '..\..\..\ObraTudo\Worflow\Lib\clsEnumeradores.pas';
+
+{$R *.RES}
+
+begin
+    // Windows 2003 Server requires StartServiceCtrlDispatcher to be
+    // called before CoRegisterClassObject, which can be called indirectly
+    // by Application.Initialize. TServiceApplication.DelayInitialize allows
+    // Application.Initialize to be called from TService.Main (after
+    // StartServiceCtrlDispatcher has been called).
+    //
+    // Delayed initialization of the Application object may affect
+    // events which then occur prior to initialization, such as
+    // TService.OnCreate. It is only recommended if the ServiceApplication
+    // registers a class object with OLE and is intended for use with
+    // Windows 2003 Server.
+    //
+    // Application.DelayInitialize := True;
+    //
+    // Se estiver debugando dentro da IDE, DebugHook <> 0
+{$IFDEF DEBUG}
+    ReportMemoryLeaksOnShutdown := True;
+    Application.Initialize;
+    Service1 := TService1.Create(nil);
+    Application.CreateForm(TfTelaDebug, fTelaDebug);
+  Application.Run;
+{$ELSE}
+    if not Application.DelayInitialize or Application.Installing then
+        Application.Initialize;
+    Application.CreateForm(TService1, Service1);
+    Application.Run;
+{$ENDIF}
+
+end.

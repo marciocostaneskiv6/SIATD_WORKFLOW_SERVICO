@@ -1,0 +1,141 @@
+unit UsuarioAfastamente_TOTVS_Dao;
+
+interface
+
+uses
+    System.Generics.Collections,
+    REST.Types,
+    System.JSON,
+    REST.JSON,
+    UsuarioAfastamente_TOTVS_Entity,
+    System.SysUtils;
+
+type
+    iUsuarioAfastamente_TOTVS_Dao = interface
+        ['{AC5BE096-7F35-4F97-8E0E-11E36752E988}']
+        function consultar(pFilialLogada, pCodigoMatricula: String; var pDadosAfastamento: TArray<TUsuarioAfastamento_TOTVS_Entity>): Boolean;
+    end;
+
+    TUsuarioAfastamente_TOTVS_Dao = class(TInterfacedObject, iUsuarioAfastamente_TOTVS_Dao)
+        private
+            _cMensagem: String;
+            procedure AddMen(pMensagem: String);
+        public
+            constructor Create;
+            destructor Destroy; override;
+
+            class function New: iUsuarioAfastamente_TOTVS_Dao;
+
+            function consultar(pFilialLogada, pCodigoMatricula: String; var pDadosAfastamento: TArray<TUsuarioAfastamento_TOTVS_Entity>): Boolean;
+    end;
+
+implementation
+
+uses
+    clsFuncoes, clsTotvsJson, clsWebServiceTotvs, Util_Json;
+
+{ TUsuarioAfastamente_TOTVS_Dao }
+
+procedure TUsuarioAfastamente_TOTVS_Dao.AddMen(pMensagem: String);
+begin
+    if _cMensagem.IsEmpty = False then
+        _cMensagem := _cMensagem + TFuncoes.Enter(1);
+
+    _cMensagem := _cMensagem + pMensagem;
+end;
+
+function TUsuarioAfastamente_TOTVS_Dao.consultar(pFilialLogada, pCodigoMatricula: String; var pDadosAfastamento: TArray<TUsuarioAfastamento_TOTVS_Entity>): Boolean;
+var
+    oApiDao: TDAPITotvsJSON;
+    aHeaders: TWSParametroLista;
+    cResposta: String;
+    cStatus: String;
+    cMensagem: String;
+    FJsonArray: TJSONArray;
+begin
+    Result := False;
+    oApiDao := nil;
+    aHeaders := nil;
+    FJsonArray := nil;
+    try
+        try
+            oApiDao := TDAPITotvsJSON.Create;
+            aHeaders := TWSParametroLista.Create;
+            aHeaders.AdicionarParametros('pFilial', '');
+            aHeaders.AdicionarParametros('pMatricula', pCodigoMatricula);
+            aHeaders.AdicionarParametros('pNome', '');
+            if oApiDao.Consumir(rmGET, pFilialLogada, 'ATJUSERAFASTAMENTO', aHeaders, '', '', cResposta, cStatus, cMensagem) = False then
+                Exit;
+
+            if cStatus.Trim.IsEmpty = False then
+                AddMen(cStatus);
+
+            if cMensagem.Trim.IsEmpty = False then
+                AddMen(cMensagem);
+
+            if cResposta.Trim.IsEmpty = False then
+            begin
+                cResposta := TFuncoes.GetForFieldValue(cResposta, 'RESPOSTA');
+
+                if cResposta = EmptyStr then
+                begin
+                    Result := False;
+                    Self.AddMen('Status: ERRO_VALIDACAO');
+                    Self.AddMen('Mensagem: ' + 'Não foi possível obter RESPOSTA');
+                    Self.AddMen(cResposta);
+                    Exit;
+                end;
+            
+                FJsonArray := TJSONObject.ParseJSONValue(cResposta) as TJSONArray;
+                pDadosAfastamento := TJsonHelper.JsonArrayStringToArray<TUsuarioAfastamento_TOTVS_Entity>(cResposta);
+            end;
+
+            Result := True;
+        except
+            on E: Exception do
+            begin
+                AddMen('Erro ao consultar afastamento do usuário');
+                AddMen('Matricula: ' + pCodigoMatricula);
+                AddMen(E.Message);
+            end;
+        end;
+    finally
+        try
+            if oApiDao <> nil then
+                FreeAndNil(oApiDao);
+        except
+        end;
+
+        try
+            if aHeaders <> nil then
+            begin
+                FreeAndNil(aHeaders);
+            end;
+        except
+        end;
+
+        try
+            if FJsonArray <> nil then
+                FreeAndNil(FJsonArray);
+        except
+        end;
+    end;
+end;
+
+constructor TUsuarioAfastamente_TOTVS_Dao.Create;
+begin
+    _cMensagem := '';
+end;
+
+destructor TUsuarioAfastamente_TOTVS_Dao.Destroy;
+begin
+
+    inherited;
+end;
+
+class function TUsuarioAfastamente_TOTVS_Dao.New: iUsuarioAfastamente_TOTVS_Dao;
+begin
+    Result := Self.Create;
+end;
+
+end.

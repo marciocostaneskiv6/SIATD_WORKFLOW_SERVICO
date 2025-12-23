@@ -1,0 +1,126 @@
+unit uTelaDebug;
+
+interface
+
+uses
+    Winapi.Windows, Winapi.Messages, System.SysUtils, System.Variants, System.Classes, Vcl.Graphics,
+    Vcl.Controls, Vcl.Forms, Vcl.Dialogs, uServico, Vcl.Imaging.pngimage,
+    Vcl.ExtCtrls, Vcl.Buttons, Vcl.StdCtrls;
+
+type
+    TfTelaDebug = class(TForm)
+        Panel1: TPanel;
+        GridPanel3: TGridPanel;
+        Panel2: TPanel;
+        Shape1: TShape;
+        ButtonStart: TSpeedButton;
+        Panel3: TPanel;
+        Image1: TImage;
+        pnl_Cadastro_Gravar: TPanel;
+        Shape_Cadastro_Gravar: TShape;
+        ButtonRefreshLog: TSpeedButton;
+        pnl_img_Cadastro_Gravar: TPanel;
+        img_Cadastro_Gravar: TImage;
+        pnl_Cadastro_Sair: TPanel;
+        Shape_Cadastro_Sair: TShape;
+        ButtonStop: TSpeedButton;
+        pnl_img_Cadastro_Sair: TPanel;
+        img_Cadastro_Sair: TImage;
+        MemoLog: TMemo;
+        procedure FormDestroy(Sender: TObject);
+        procedure ButtonRefreshLogClick(Sender: TObject);
+        procedure ButtonStartClick(Sender: TObject);
+        procedure ButtonStopClick(Sender: TObject);
+        private
+            { Private declarations }
+            procedure ScrollToLastLineVCL(Memo: TMemo);
+        public
+            { Public declarations }
+    end;
+
+var
+    fTelaDebug: TfTelaDebug;
+
+implementation
+
+{$R *.dfm}
+
+uses uCore;
+
+procedure TfTelaDebug.ButtonRefreshLogClick(Sender: TObject);
+var
+    LogFile: string;
+    SL: TStringList;
+begin
+    // LogFile := IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0))) + 'app.log';
+    LogFile := Service1.FConfig.LogDiretorio + Service1.FConfig.LogNomeArquivo;
+    MemoLog.Clear;
+    if FileExists(LogFile) then
+    begin
+        SL := TStringList.Create;
+        try
+            SL.LoadFromFile(LogFile);
+            MemoLog.Lines.Assign(SL);
+
+            ScrollToLastLineVCL(MemoLog);
+        finally
+            SL.Free;
+        end;
+    end
+    else
+        MemoLog.Lines.Add('Nenhum log encontrado.');
+end;
+
+procedure TfTelaDebug.ButtonStartClick(Sender: TObject);
+var
+    fStarted: Boolean;
+begin
+    StartMainProcess;
+    // ShowMessage('Processo principal disparado. Verifique o arquivo de log.');
+
+    Service1.ServiceStart(Service1, fStarted);
+    LogWrite('DEBUG: Thread iniciada no modo desktop.');
+
+    ButtonRefreshLog.Click;
+end;
+
+procedure TfTelaDebug.ButtonStopClick(Sender: TObject);
+var
+    fStoped: Boolean;
+begin
+    // Service1.FStopEvent.SetEvent;
+    // Service1.FWorker.Terminate;
+    // Service1.FWorker.WaitFor;
+    // Service1.FWorker.Free;
+    // Service1.FStopEvent.Free;
+
+    Service1.ServiceStop(Service1, fStoped);
+
+    LogWrite('DEBUG: Thread finalizada no modo desktop.');
+end;
+
+procedure TfTelaDebug.FormDestroy(Sender: TObject);
+begin
+    try
+        if Service1.FWorker <> nil then
+            ButtonStop.Click;
+    except
+    end;
+
+    try
+        if Assigned(Service1) then
+            Service1.Free;
+
+    except
+    end;
+end;
+
+procedure TfTelaDebug.ScrollToLastLineVCL(Memo: TMemo);
+begin
+    // Move o cursor para o final do texto
+    Memo.SelStart := Length(Memo.Lines.Text);
+    // Rola o memo para a linha onde o cursor está
+    SendMessage(Memo.Handle, EM_LINESCROLL, 0, Memo.Lines.Count);
+end;
+
+end.

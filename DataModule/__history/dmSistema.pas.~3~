@@ -1,0 +1,218 @@
+unit dmSistema;
+
+interface
+
+uses
+    System.SysUtils,
+    System.Classes,
+    System.IniFiles,
+    Vcl.Forms,
+    Util.Workflow;
+
+type
+    TdmSistemas = class(TDataModule)
+        procedure DataModuleCreate(Sender: TObject);
+        procedure DataModuleDestroy(Sender: TObject);
+        private
+            { Private declarations }
+            _cDiretorioLog: String;
+            _cFilialCodigo: String;
+            _cEmpresaCodigo: String;
+            _lGravaLogRequisicoes: Boolean;
+        public
+            { Public declarations }
+
+            // oLog: TBackgroundThread;
+            oWorkFlow: TWorkflowUtil_Variaveis;
+
+            procedure CarregarConfiguracao;
+
+            function DiretorioLog: String;
+            function GravaLogRequisicoes: Boolean;
+
+            function FilialCodigo: string;
+
+            function EmpresaCodigo: String;
+
+            function UsuarioLogado: String;
+
+            function ModuloLogado: String;
+
+            function NomeSistema: String;
+
+    end;
+
+var
+    dmSistemas: TdmSistemas;
+
+implementation
+
+uses
+    clsFuncoes,
+    clsEnumeradores;
+
+{%CLASSGROUP 'Vcl.Controls.TControl'}
+{$R *.dfm}
+{ TDataModule1 }
+
+procedure TdmSistemas.CarregarConfiguracao;
+var
+    SIATD_INI: TIniFile;
+    cPath: string;
+begin
+    SIATD_INI := nil;
+    try
+        try
+            Self._lGravaLogRequisicoes := True;
+            cPath := ExtractFilePath(Application.ExeName);
+
+            // Verifica se existe o arquivo de configuracao
+            if not FileExists(cPath + 'SiAMDO.ini') then
+            begin
+                dmSistemas.oLog.SaveLogLinhaInicio;
+                dmSistemas.oLog.SaveLog('O Arquivo de inicialização não foi encontrado. Informe ao Departamento de T.I.');
+                dmSistemas.oLog.SaveLogLinhaFinal;
+                Exit;
+            end;
+
+            Self.oWorkFlow.DataLog := TFuncoes.DataFormatar(formatdatetime('dd\mm\yyyy', now), df_DataParaString); // TFuncoes.DataAtual(True);
+
+            // -> Inicialização de dados do sistema
+            SIATD_INI := TIniFile.Create(cPath + 'SiAMDO.ini');
+
+            Self.oWorkFlow.TempoLooping := StrToIntDef(SIATD_INI.ReadString('Workflow', 'TempoLooping', '60000'), 60000);
+            dmSistemas.oLog.SaveLog('TempoLooping: ' + Self.oWorkFlow.TempoLooping.ToString);
+
+            Self.oWorkFlow.EmailExecutar := (SIATD_INI.ReadString('Workflow', 'EmailExecutar', 'N') = 'S');
+            dmSistemas.oLog.SaveLog('EmailExecutar: ' + Self.oWorkFlow.EmailExecutar.ToString);
+
+            Self.oWorkFlow.EmailIntervalo := StrToDateTime(SIATD_INI.ReadString('Workflow', 'EmailIntervalo', '00:05:00'));
+            dmSistemas.oLog.SaveLog('EmailIntervalo: ' + formatdatetime('hh:nn:ss', Self.oWorkFlow.EmailIntervalo));
+
+            Self.oWorkFlow.IntegracaoTotvsExecutar := (SIATD_INI.ReadString('Workflow', 'IntegracaoTotvsExecutar', 'N') = 'S');
+            dmSistemas.oLog.SaveLog('IntegracaoTotvsExecutar: ' + Self.oWorkFlow.IntegracaoTotvsExecutar.ToString);
+            Self.oWorkFlow.IntegracaoTotvsIntervalo := StrToDateTime(SIATD_INI.ReadString('Workflow', 'IntegracaoTotvsIntervalo', '00:05:00'));
+            dmSistemas.oLog.SaveLog('IntegracaoTotvsIntervalo: ' + formatdatetime('hh:nn:ss', Self.oWorkFlow.IntegracaoTotvsIntervalo));
+
+            Self.oWorkFlow.LinkPagamentoExecutar := (SIATD_INI.ReadString('Workflow', 'LinkPagamentoExecutar', 'N') = 'S');
+            dmSistemas.oLog.SaveLog('LinkPagamentoExecutar: ' + Self.oWorkFlow.LinkPagamentoExecutar.ToString);
+            Self.oWorkFlow.LinkPagamentoIntervalo := StrToDateTime(SIATD_INI.ReadString('Workflow', 'LinkPagamentoIntervalo', '00:30:00'));
+            dmSistemas.oLog.SaveLog('LinkPagamentoIntervalo: ' + formatdatetime('hh:nn:ss', Self.oWorkFlow.LinkPagamentoIntervalo));
+
+            Self.oWorkFlow.RotinasDiasSeguinte := (SIATD_INI.ReadString('Workflow', 'RotinasDiasSeguinte', 'N') = 'S');
+            dmSistemas.oLog.SaveLog('RotinasDiasSeguinte: ' + Self.oWorkFlow.RotinasDiasSeguinte.ToString);
+            Self.oWorkFlow.RotinasDiasSeguinteForcar := (SIATD_INI.ReadString('Workflow', 'RotinasDiasSeguinteForcar', 'N') = 'S');
+            dmSistemas.oLog.SaveLog('RotinasDiasSeguinteForcar: ' + Self.oWorkFlow.RotinasDiasSeguinteForcar.ToString);
+
+            Self._cFilialCodigo := SIATD_INI.ReadString('Sistema', 'Filial', '01');
+            Self._cEmpresaCodigo := SIATD_INI.ReadString('Sistema', 'Empresa', '01');
+            Self._cDiretorioLog := SIATD_INI.ReadString('Sistema', 'DirLog', cPath);
+            Self.oWorkFlow.NomeArquivoLog := SIATD_INI.ReadString('Sistema', 'NomeArquivoLog', 'Log.txt');
+            Self._lGravaLogRequisicoes := (SIATD_INI.ReadString('Sistema', 'GravaLogRequisicoes', 'N') = 'S');
+
+            dmSistemas.oLog.SaveLogLinhaInicio;
+            oLog.SaveLog('TdmSistemas.CarregarConfiguracao');
+            oLog.SaveLog('Filial: ' + Self._cFilialCodigo);
+            oLog.SaveLog('Empresa: ' + Self._cEmpresaCodigo);
+
+            oLog.SaveLog('WorkFlow.TempoLooping:  ' + Self.oWorkFlow.TempoLooping.ToString);
+
+            oLog.SaveLog('WorkFlow.EmailExecutar:  ' + BoolToStr(Self.oWorkFlow.EmailExecutar, True));
+            oLog.SaveLog('WorkFlow.EmailIntervalo: ' + formatdatetime('HH:MM:SS', Self.oWorkFlow.EmailIntervalo));
+
+            oLog.SaveLog('WorkFlow.IntegracaoTotvsExecutar:  ' + BoolToStr(Self.oWorkFlow.IntegracaoTotvsExecutar, True));
+            oLog.SaveLog('WorkFlow.IntegracaoTotvsIntervalo: ' + formatdatetime('HH:MM:SS', Self.oWorkFlow.IntegracaoTotvsIntervalo));
+
+            oLog.SaveLog('WorkFlow.LinkPagamentoExecutar:  ' + BoolToStr(Self.oWorkFlow.LinkPagamentoExecutar, True));
+            oLog.SaveLog('WorkFlow.LinkPagamentoIntervalo: ' + formatdatetime('HH:MM:SS', Self.oWorkFlow.LinkPagamentoIntervalo));
+
+            oLog.SaveLog('WorkFlow.RotinasDiasSeguinte:  ' + BoolToStr(Self.oWorkFlow.RotinasDiasSeguinte, True));
+            oLog.SaveLog('WorkFlow.RotinasDiasSeguinteForcar:  ' + BoolToStr(Self.oWorkFlow.RotinasDiasSeguinteForcar, True));
+
+            oLog.SaveLog('WorkFlow.DataLog:  ' + Self.oWorkFlow.DataLog);
+            oLog.SaveLog('WorkFlow.NomeArquivoLog:  ' + Self.oWorkFlow.NomeArquivoLog);
+
+            dmSistemas.oLog.SaveLogLinhaFinal;
+
+            oLog.SaveLog(Self.QualifiedClassName + '.' + 'Zerando semafaro');
+            TRuleWorkflow.New.SemafaroReiniciar;
+        except
+            on E: Exception do
+            begin
+                dmSistemas.oLog.SaveLogLinhaInicio;
+                oLog.SaveLog('Erro ao carregar configurações!');
+                oLog.SaveLog(E.Message);
+                dmSistemas.oLog.SaveLogLinhaFinal;
+            end;
+        end;
+    finally
+        try
+            SIATD_INI.Free;
+        except
+        end;
+    end;
+end;
+
+procedure TdmSistemas.DataModuleCreate(Sender: TObject);
+begin
+    oLog := TBackgroundThread.Create;
+    oWorkFlow := TWorkflowUtil_Variaveis.Create;
+    Self.CarregarConfiguracao();
+end;
+
+procedure TdmSistemas.DataModuleDestroy(Sender: TObject);
+begin
+    try
+        if oLog <> nil then
+        begin
+            oLog.SaveLog(Self.ClassName + '.DataModuleDestroy');
+            oLog.Terminate;
+            oLog.WaitFor;
+            FreeAndNil(oLog);
+        end;
+    except
+    end;
+
+    try
+        if oWorkFlow <> nil then
+            FreeAndNil(oWorkFlow);
+    except
+    end;
+end;
+
+function TdmSistemas.DiretorioLog: String;
+begin
+    Result := Self._cDiretorioLog;
+end;
+
+function TdmSistemas.EmpresaCodigo: String;
+begin
+    Result := Self._cEmpresaCodigo;
+end;
+
+function TdmSistemas.FilialCodigo: string;
+begin
+    Result := Self._cFilialCodigo;
+end;
+
+function TdmSistemas.GravaLogRequisicoes: Boolean;
+begin
+    Result := Self._lGravaLogRequisicoes;
+end;
+
+function TdmSistemas.ModuloLogado: String;
+begin
+    Result := 'WORKFLOW.SERVICO';
+end;
+
+function TdmSistemas.NomeSistema: String;
+begin
+    Result := Application.Title;
+end;
+
+function TdmSistemas.UsuarioLogado: String;
+begin
+    Result := 'WORKFLOW.SERVICO';
+end;
+
+end.
