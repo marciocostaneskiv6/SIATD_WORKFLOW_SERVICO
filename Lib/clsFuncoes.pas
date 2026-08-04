@@ -58,6 +58,9 @@ type
             class function PegaFormasPagamentoComRestricao(pParaQuery: Boolean = True): String;
 
             class procedure MensagemErro(pMensagem: String);
+
+            { API REST TOTVS/Protheus }
+            class function UsuarioSenhaRest(var pUsuario: string; var pSenha: string): boolean;
     end;
 
 implementation
@@ -1063,6 +1066,40 @@ begin
 
     for b := 1 to Quantidade do
         Result := Result + Caracter;
+end;
+
+class function TFuncoes.UsuarioSenhaRest(var pUsuario, pSenha: string): boolean;
+var
+    sQuery: String;
+    cds: TDataSet;
+begin
+    Result := false;
+    try
+        try
+            sQuery := 'SELECT * FROM dbo.fapirestdelphi()';
+            cds := TDAOGenericSimple.New.Select(sQuery);
+
+            if cds.RecordCount > 0 then
+            begin
+                pUsuario := cds.FieldByName('USUARIO').AsString.Trim;
+                pSenha := cds.FieldByName('SENHA').AsString.Trim;
+
+                if (pUsuario <> '') and (pSenha <> '') then
+                    Result := true;
+            end else
+                LogWrite('Erro ao usuário e senha TOTVS Rest não encontrado');
+        except
+            on E: Exception do
+            begin
+                LogWrite('Erro ao usuário e senha TOTVS Rest não encontrado');
+                LogWrite(E.Message);
+
+                // F_Inicializacao.FecharAplicacao;
+
+            end;
+        end;
+    finally
+    end;
 end;
 
 end.

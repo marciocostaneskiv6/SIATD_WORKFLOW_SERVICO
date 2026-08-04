@@ -136,6 +136,8 @@ var
     cTenantId: string;
     cTenantIdCampo: string;
     cRetornoTotvs: string;
+  cUsuarioAutenticacao: string;
+  cSenhaAutenticacao: string;
 begin
     cUrlConsulta := '';
     cFilial := '';
@@ -185,7 +187,16 @@ begin
             end;
 
             vApi.PullRequest.Seturl(cUrlBase);
-            vApi.PullRequest.SetBaseAuthenticator('JOBWSINTTD', 'WSTD2020');
+//            cUsuarioAutenticacao := TFuncoes.ParametroValor(cFilial, 'APIUSRTOTVS');
+//            cSenhaAutenticacao := TFuncoes.ParametroValor(cFilial, 'APIUSRSENHATOTVS');
+            //vApi.PullRequest.SetBaseAuthenticator('JOBWSINTTD', 'WSTD2020');
+            if TFuncoes.UsuarioSenhaRest(cUsuarioAutenticacao, cSenhaAutenticacao) = False then
+            begin
+                LogWriteLinhaInicio;
+                LogWrite(Self.QualifiedClassName + '.Delete' + ' Erro Usuario autenticação WebService Consulta TOTVS está em branco');
+                LogWriteLinhaFinal;
+                Exit;
+            end;
 
             if pBoby.Trim.IsEmpty = False then
                 vApi.PullRequest.Setbody(pBoby);
@@ -341,6 +352,8 @@ var
     cTenantId: string;
     cTenantIdCampo: string;
     cRetornoTotvs: string;
+  cUsuarioAutenticacao: string;
+  cSenhaAutenticacao: string;
 begin
     cUrlConsulta := '';
     cFilial := '';
@@ -390,7 +403,16 @@ begin
             end;
 
             vApi.PullRequest.Seturl(cUrlBase);
-            vApi.PullRequest.SetBaseAuthenticator('JOBWSINTTD', 'WSTD2020');
+//            cUsuarioAutenticacao := TFuncoes.ParametroValor(cFilial, 'APIUSRTOTVS');
+//            cSenhaAutenticacao := TFuncoes.ParametroValor(cFilial, 'APIUSRSENHATOTVS');
+            //vApi.PullRequest.SetBaseAuthenticator('JOBWSINTTD', 'WSTD2020');
+            if TFuncoes.UsuarioSenhaRest(cUsuarioAutenticacao, cSenhaAutenticacao) = False then
+            begin
+                LogWriteLinhaInicio;
+                LogWrite(Self.QualifiedClassName + '.Find' + ' Erro Usuario autenticação WebService Consulta TOTVS está em branco');
+                LogWriteLinhaFinal;
+                Exit;
+            end;
 
             cRetornoTotvs := vApi.Get(pOk);
 
@@ -468,6 +490,8 @@ var
     cTenantId: string;
     cTenantIdCampo: string;
     cRetornoTotvs: string;
+  cUsuarioAutenticacao: string;
+  cSenhaAutenticacao: string;
 begin
     cUrlConsulta := '';
     cFilial := '';
@@ -517,7 +541,16 @@ begin
             end;
 
             vApi.PullRequest.Seturl(cUrlBase);
-            vApi.PullRequest.SetBaseAuthenticator('JOBWSINTTD', 'WSTD2020');
+//            cUsuarioAutenticacao := TFuncoes.ParametroValor(cFilial, 'APIUSRTOTVS');
+//            cSenhaAutenticacao := TFuncoes.ParametroValor(cFilial, 'APIUSRSENHATOTVS');
+            //vApi.PullRequest.SetBaseAuthenticator('JOBWSINTTD', 'WSTD2020');
+            if TFuncoes.UsuarioSenhaRest(cUsuarioAutenticacao, cSenhaAutenticacao) = False then
+            begin
+                LogWriteLinhaInicio;
+                LogWrite(Self.QualifiedClassName + '.Patch' + ' Erro Usuario autenticação WebService Consulta TOTVS está em branco');
+                LogWriteLinhaFinal;
+                Exit;
+            end;
 
             if pBoby.Trim.IsEmpty = False then
                 vApi.PullRequest.Setbody(pBoby);
@@ -582,6 +615,8 @@ var
     cTenantId: string;
     cTenantIdCampo: string;
     cRetornoTotvs: string;
+  cUsuarioAutenticacao: string;
+  cSenhaAutenticacao: string;
 begin
     cUrlConsulta := '';
     cFilial := '';
@@ -633,7 +668,16 @@ begin
             end;
 
             vApi.PullRequest.Seturl(cUrlBase);
-            vApi.PullRequest.SetBaseAuthenticator('JOBWSINTTD', 'WSTD2020');
+//            cUsuarioAutenticacao := TFuncoes.ParametroValor(cFilial, 'APIUSRTOTVS');
+//            cSenhaAutenticacao := TFuncoes.ParametroValor(cFilial, 'APIUSRSENHATOTVS');
+            //vApi.PullRequest.SetBaseAuthenticator('JOBWSINTTD', 'WSTD2020');
+            if TFuncoes.UsuarioSenhaRest(cUsuarioAutenticacao, cSenhaAutenticacao) = False then
+            begin
+                LogWriteLinhaInicio;
+                LogWrite(Self.QualifiedClassName + '.Post' + ' Erro Usuario autenticação WebService Consulta TOTVS está em branco');
+                LogWriteLinhaFinal;
+                Exit;
+            end;
 
             if pBoby.Trim.IsEmpty = False then
                 vApi.PullRequest.Setbody(pBoby);
@@ -699,6 +743,8 @@ var
     cTenantId: string;
     cTenantIdCampo: string;
     cRetornoTotvs: string;
+  cUsuarioAutenticacao: string;
+  cSenhaAutenticacao: string;
 begin
     cUrlConsulta := '';
     cFilial := '';
@@ -753,7 +799,16 @@ begin
                 vApi.PullRequest.Setbody(pBoby);
 
             vApi.PullRequest.Seturl(cUrlBase);
-            vApi.PullRequest.SetBaseAuthenticator('JOBWSINTTD', 'WSTD2020');
+//            cUsuarioAutenticacao := TFuncoes.ParametroValor(cFilial, 'APIUSRTOTVS');
+//            cSenhaAutenticacao := TFuncoes.ParametroValor(cFilial, 'APIUSRSENHATOTVS');
+            //vApi.PullRequest.SetBaseAuthenticator('JOBWSINTTD', 'WSTD2020');
+            if TFuncoes.UsuarioSenhaRest(cUsuarioAutenticacao, cSenhaAutenticacao) = False then
+            begin
+                LogWriteLinhaInicio;
+                LogWrite(Self.QualifiedClassName + '.Put' + ' Erro Usuario autenticação WebService Consulta TOTVS está em branco');
+                LogWriteLinhaFinal;
+                Exit;
+            end;
 
             cRetornoTotvs := vApi.Put(pOk);
 

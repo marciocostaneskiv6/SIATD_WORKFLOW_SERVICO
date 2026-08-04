@@ -186,8 +186,6 @@ end;
 // Exit;
 // end;
 //
-// cUserAutenticacao := TFuncoes.ParametroValor(pOrcamentoFilial, 'WSUSERAUT');
-// cSenhaAutenticacao := TFuncoes.Criptografa(TFuncoes.ParametroValor(pOrcamentoFilial, 'WSSENHAAUT'), crDescriptografar);
 //
 // if (Trim(cUserAutenticacao) = '') or (Trim(cSenhaAutenticacao) = '') then
 // begin
@@ -332,8 +330,6 @@ end;
 // try
 // cUrl := TFuncoes.ParametroValor(pFilial, 'WSZ80TOTVS');
 //
-// UserAutenticacao := TFuncoes.ParametroValor(pFilial, 'WSUSERAUT');
-// SenhaAutenticacao := TFuncoes.Criptografa(TFuncoes.ParametroValor(pFilial, 'WSSENHAAUT'), crDescriptografar);
 //
 // if pFilial.IsEmpty then
 // begin
@@ -686,8 +682,6 @@ end;
 // // URL consulta generica WebService TOTVS
 // cURL := FUtil.PegaParametro(pFilial, 'WSURLBASE') + //
 // cServico;
-// cUsuarioAutenticacao := FUtil.PegaParametro(pFilial, 'WSUSERAUT');
-// cSenhaAutenticacao := FUtil.Criptografa(FUtil.PegaParametro(pFilial, 'WSSENHAAUT'), 'D');
 //
 // if Trim(cURL) = '' then
 // raise Exception.Create('Erro URL WebService está em branco');
@@ -840,7 +834,7 @@ end;
 
 function TDaoControleIntegracaoZ80TOTVS.PutTOTVS_Json(pFilial: string; pOrcamentoSIATD: string; pStatusTOTVSlterar: TEnum_Z80_TOTVS): Boolean;
 var
-    cUrl, UserAutenticacao, SenhaAutenticacao: String;
+    cUrl, cUsuarioAutenticacao, cSenhaAutenticacao: String;
     vApi: iAPIGeneric;
     cRetorno: UTF8String;
     cAutorizacao: String;
@@ -850,8 +844,15 @@ begin
         try
             cUrl := TFuncoes.ParametroValor(pFilial, 'WSZ80TOTVS');
 
-            UserAutenticacao := TFuncoes.ParametroValor(pFilial, 'WSUSERAUT');
-            SenhaAutenticacao := TFuncoes.Criptografa(TFuncoes.ParametroValor(pFilial, 'WSSENHAAUT'), crDescriptografar);
+//            UserAutenticacao := TFuncoes.ParametroValor(pFilial, 'APIUSRTOTVS');
+//            SenhaAutenticacao := TFuncoes.ParametroValor(pFilial, 'APIUSRSENHATOTVS');
+            if TFuncoes.UsuarioSenhaRest(cUsuarioAutenticacao, cSenhaAutenticacao) = False then
+            begin
+                LogWriteLinhaInicio;
+                LogWrite('Erro Usuario autenticação WebService Consulta TOTVS está em branco');
+                LogWriteLinhaFinal;
+                Exit;
+            end;
 
             if pFilial.IsEmpty then
                 raise Exception.Create('Filial não pode estar em branco!');
@@ -859,7 +860,7 @@ begin
             if cUrl.IsEmpty then
                 raise Exception.Create('Erro URL WebService Consulta TOTVS está em branco ' + 'WSZ80TOTVS' + '   Filial:' + pFilial);
 
-            if (Trim(UserAutenticacao) = '') or (Trim(SenhaAutenticacao) = '') then
+            if (Trim(cUsuarioAutenticacao) = '') or (Trim(cSenhaAutenticacao) = '') then
                 raise Exception.Create('Erro Usuario autenticação WebService Consulta TOTVS está em branco');
 
             cAutorizacao := '';
@@ -896,7 +897,7 @@ begin
             vApi.PullRequest.Setparams('pStatusTOTVS', pStatusTOTVSlterar.ToString);
             vApi.PullRequest.Setparams('pStatusSL1', 'CTFAT');
             vApi.PullRequest.Setparams('pCetelem', cAutorizacao);
-            vApi.PullRequest.SetBaseAuthenticator(UserAutenticacao, SenhaAutenticacao);
+            vApi.PullRequest.SetBaseAuthenticator(cUsuarioAutenticacao, cSenhaAutenticacao);
 
             cRetorno := vApi.Put(Result);
 
@@ -955,8 +956,6 @@ end;
 // // URL consulta generica WebService TOTVS
 // cURL := FUtil.ParametroValor(pFilial, 'WSURLBASE') + //
 // cServico;
-// cUsuarioAutenticacao := FUtil.ParametroValor(pFilial, 'WSUSERAUT');
-// cSenhaAutenticacao := FUtil.Criptografa(FUtil.ParametroValor(pFilial, 'WSSENHAAUT'), 'D');
 //
 // if Trim(cURL) = '' then
 // raise Exception.Create('Erro URL WebService está em branco');

@@ -191,9 +191,16 @@ begin
             end;
 
             // Usuario autenticacao
-            cUsuarioAutenticacao := TFuncoes.ParametroValor(cFilial, 'WSUSERAUT');
+//            cUsuarioAutenticacao := TFuncoes.ParametroValor(cFilial, 'APIUSRTOTVS');
             // Senha autenticacao
-            cSenhaAutenticacao := TFuncoes.Criptografa(TFuncoes.ParametroValor(cFilial, 'WSSENHAAUT'), crDescriptografar);
+            //cSenhaAutenticacao := TFuncoes.ParametroValor(cFilial, 'APIUSRSENHATOTVS');
+            if TFuncoes.UsuarioSenhaRest(cUsuarioAutenticacao, cSenhaAutenticacao) = False then
+            begin
+                LogWriteLinhaInicio;
+                LogWrite(cCabecalhoMensagemErro + 'Erro Usuario autenticação WebService Consulta TOTVS está em branco');
+                LogWriteLinhaFinal;
+                Exit;
+            end;
 
             if (Trim(cUsuarioAutenticacao) = '') or (Trim(cSenhaAutenticacao) = '') then
             begin
@@ -710,8 +717,15 @@ begin
             end;
 
             // Usuario e senha para autenticacao com o TOTVS
-            cUsuarioAutenticacao := TFuncoes.ParametroValor(cFilial, 'WSUSERAUT');
-            cSenhaAutenticacao := TFuncoes.Criptografa(TFuncoes.ParametroValor(cFilial, 'WSSENHAAUT'), crDescriptografar);
+//            cUsuarioAutenticacao := TFuncoes.ParametroValor(cFilial, 'APIUSRTOTVS');
+//            cSenhaAutenticacao := TFuncoes.ParametroValor(cFilial, 'APIUSRSENHATOTVS');
+            if TFuncoes.UsuarioSenhaRest(cUsuarioAutenticacao, cSenhaAutenticacao) = False then
+            begin
+                LogWriteLinhaInicio;
+                LogWrite(cCabecalhoMensagemErro + 'Erro Usuario autenticação WebService Consulta TOTVS está em branco');
+                LogWriteLinhaFinal;
+                Exit;
+            end;
 
             if (Trim(cUsuarioAutenticacao) = '') or (Trim(cSenhaAutenticacao) = '') then
             begin
